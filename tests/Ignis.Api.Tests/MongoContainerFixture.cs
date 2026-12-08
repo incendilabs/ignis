@@ -32,7 +32,7 @@ public sealed class MongoContainerFixture : IAsyncLifetime
         var url = new MongoUrlBuilder(_mongo.GetConnectionString()) { DatabaseName = database };
         if (string.IsNullOrWhiteSpace(url.AuthenticationSource))
             url.AuthenticationSource = "admin";
-        return url.ToString();
+        return url.ToMongoUrl().Url;
     }
 
     public async ValueTask DisposeAsync() => await _mongo.DisposeAsync();
