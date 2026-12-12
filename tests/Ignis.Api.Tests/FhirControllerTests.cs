@@ -16,6 +16,9 @@ using Hl7.Fhir.Serialization;
 using Ignis.Api.Configuration;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+using Spark.Engine.Service;
 
 using Xunit;
 
@@ -388,6 +391,22 @@ public class FhirControllerTests : IClassFixture<IntegrationFixture>, IAsyncLife
         using var factory = _fixture.Factory.WithWebHostBuilder(builder =>
             builder.ConfigureServices(services =>
                 services.PostConfigure<FeatureSettings>(o => o.AllowAnonymousValidation = true)));
+        using var client = factory.CreateClient();
+
+        var response = await PostFhirResource(client, "Patient/$validate", new Patient { Active = true });
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Validate_WithoutFhirService_ReturnsOk()
+    {
+        using var factory = _fixture.Factory.WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IFhirService>();
+                services.PostConfigure<FeatureSettings>(o => o.AllowAnonymousValidation = true);
+            }));
         using var client = factory.CreateClient();
 
         var response = await PostFhirResource(client, "Patient/$validate", new Patient { Active = true });
