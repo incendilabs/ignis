@@ -133,8 +133,8 @@ function ChoiceInput({
       <Select
         label={getLabel(item)}
         options={options}
-        selectedKey={selected < 0 ? null : String(selected)}
-        onSelectionChange={select}
+        value={selected < 0 ? null : String(selected)}
+        onChange={select}
         isInvalid={error !== undefined}
         isDisabled={disabled}
       />

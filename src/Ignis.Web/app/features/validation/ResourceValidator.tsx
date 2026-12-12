@@ -201,8 +201,8 @@ function ProfileStep({
           <Select
             label={m.validation_profile_select_label()}
             options={options}
-            selectedKey={selected === "" ? NO_PROFILE : selected}
-            onSelectionChange={(value) => {
+            value={selected === "" ? NO_PROFILE : selected}
+            onChange={(value) => {
               onSelect(value === null || value === NO_PROFILE ? "" : value);
             }}
           />

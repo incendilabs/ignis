@@ -19,8 +19,8 @@ export function LanguageSelect({ className }: { className?: string }) {
       aria-label="Language"
       className={className}
       options={locales.map((l) => ({ value: l, label: localeLabels[l] ?? l }))}
-      selectedKey={getLocale()}
-      onSelectionChange={(value) => { void setLocale(value as (typeof locales)[number]); }}
+      value={getLocale()}
+      onChange={(value) => { void setLocale(value as (typeof locales)[number]); }}
     />
   );
 }
