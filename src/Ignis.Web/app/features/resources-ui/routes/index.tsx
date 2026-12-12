@@ -28,7 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!isEnabled()) return redirect("/");
   const session = await requireSession(request);
 
-  const rows = await fetchResourceTypesWithCounts(request, session.tokens?.accessToken);
+  const rows = await fetchResourceTypesWithCounts(request, session.accessToken);
   if (rows === null) {
     return { ok: false as const, rows: [] };
   }

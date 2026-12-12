@@ -129,6 +129,7 @@ These must agree on both sides — update API and Web together.
 | ------------------------- | ----------------------------------------------------------------------------------------- |
 | `IGNIS_AUTH_ISSUER`       | `AuthSettings:Issuer` ([api-configuration.md](./api-configuration.md#authsettings))       |
 | `IGNIS_WEB_APP_URL`       | `AuthSettings:Clients[n]:RedirectUris` (must contain `<IGNIS_WEB_APP_URL>/auth/callback`) |
+| `IGNIS_WEB_APP_URL`       | `AuthSettings:Clients[n]:PostLogoutRedirectUris` (must contain `<IGNIS_WEB_APP_URL>`, no trailing slash) — logout ends at the API's error page without it |
 | `IGNIS_WEB_CLIENT_ID`     | `AuthSettings:Clients[n]:ClientId`                                                        |
 | `IGNIS_WEB_CLIENT_SECRET` | `AuthSettings:Clients[n]:ClientSecret`                                                    |
 | `IGNIS_WEB_FEATURES_VALIDATION_ANONYMOUS` | `FeatureManagement:AllowAnonymousValidation`                              |

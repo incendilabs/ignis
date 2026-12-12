@@ -23,7 +23,7 @@ import { useOperationsStream } from "../use-operations-stream";
 export async function loader({ request }: Route.LoaderArgs) {
   if (!isEnabled()) return redirect("/");
   const session = await requireSession(request);
-  const grantedScopes = session.scopes ?? [];
+  const grantedScopes = session.scopes;
   return { isAuthorized: grantedScopes.includes(scopes.operationsRead) };
 }
 

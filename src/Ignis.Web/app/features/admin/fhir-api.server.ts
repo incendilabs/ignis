@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import type { Session } from "@eventuras/fides-auth/types";
 import { data } from "react-router";
 
 import { env } from "#app/env.server";
+import type { Session } from "#app/features/auth/session";
 import { Logger } from "#app/logger";
 
 import type { OperationResult } from "./maintenance.shared";
@@ -147,7 +147,7 @@ export function requireScopedSession(
     );
   }
 
-  if (!(session.scopes?.includes(requiredScope) ?? false)) {
+  if (!session.scopes.includes(requiredScope)) {
     logger.warn(
       { context: { requiredScope } },
       "Maintenance action blocked: session missing required scope",

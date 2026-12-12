@@ -32,7 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const userName = session.user?.name ?? null;
 
-  const rows = await fetchResourceTypesWithCounts(request, session.tokens?.accessToken);
+  const rows = await fetchResourceTypesWithCounts(request, session.accessToken);
   if (rows === null) {
     return { ok: false as const, greetingSlot, userName };
   }

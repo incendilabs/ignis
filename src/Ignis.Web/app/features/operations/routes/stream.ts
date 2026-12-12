@@ -16,12 +16,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const session = await getSessionFromRequest(request);
   if (session === null) return new Response(null, { status: 401 });
-  if (!(session.scopes ?? []).includes(scopes.operationsRead)) {
+  if (!session.scopes.includes(scopes.operationsRead)) {
     return new Response(null, { status: 403 });
   }
 
-  const accessToken = session.tokens?.accessToken;
-  if (accessToken === undefined) return new Response(null, { status: 401 });
-
-  return streamOperationEvents(request, accessToken);
+  return streamOperationEvents(request, session.accessToken);
 }

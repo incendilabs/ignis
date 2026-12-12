@@ -54,7 +54,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     headScripts: getHeadScripts(),
     auth: {
       status: sessionState?.status ?? SessionStatus.Anonymous,
-      expiresAt: session?.tokens?.accessTokenExpiresAt ?? null,
+      expiresAt: session?.accessTokenExpiresAt ?? null,
       user: session?.user
         ? { name: session.user.name, email: session.user.email }
         : null,

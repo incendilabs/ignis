@@ -43,12 +43,11 @@ import {
 export async function loader({ request }: Route.LoaderArgs) {
   if (!isEnabled()) return redirect("/");
   const session = await requireSession(request);
-  const grantedScopes = session.scopes ?? [];
+  const grantedScopes = session.scopes;
   const isAuthorized = grantedScopes.includes(archiveImportScope);
 
-  const accessToken = session.tokens?.accessToken;
-  const maxUploadBytes = isAuthorized && accessToken
-    ? await getArchiveImportMaxUploadBytes(request, accessToken)
+  const maxUploadBytes = isAuthorized
+    ? await getArchiveImportMaxUploadBytes(request, session.accessToken)
     : archiveImportMaxUploadBytesFallback;
 
   return { isAuthorized, maxUploadBytes };
@@ -63,7 +62,7 @@ export async function action({ request }: Route.ActionArgs) {
   const blocked = requireScopedSession(session, archiveImportScope);
   if (blocked) return blocked;
 
-  const accessToken = session?.tokens?.accessToken;
+  const accessToken = session?.accessToken;
   if (!accessToken) {
     return {
       ok: false,

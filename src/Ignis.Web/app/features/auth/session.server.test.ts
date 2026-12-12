@@ -4,118 +4,88 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import { persistSession } from "@eventuras/fides-auth/server";
-import type { Session } from "@eventuras/fides-auth/types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sessionCookieStore } from "./session-cookies.server";
-import { getSessionFromRequest, getSessionStateFromRequest } from "./session.server";
+import { readSession } from "./auth-adapter.server";
+import type { Session } from "./session";
+import { getSessionFromRequest, getSessionStateFromRequest, requireSession } from "./session.server";
 import { SessionStatus } from "./session-status";
 
-// 32-byte key as hex, required by fides-auth's A256GCM session envelope.
-const SECRET = "0".repeat(64);
+vi.mock("./auth-adapter.server", () => ({ readSession: vi.fn() }));
 
-/** Minimal unsigned JWT carrying only an `exp` claim, which is all the
- *  validator decodes to compute time-to-expiry. */
-function accessTokenExpiringIn(seconds: number): string {
-  const header = Buffer.from(JSON.stringify({ alg: "none" })).toString("base64url");
-  const exp = Math.floor(Date.now() / 1000) + seconds;
-  const payload = Buffer.from(JSON.stringify({ exp })).toString("base64url");
-  return `${header}.${payload}.`;
-}
+const request = new Request("https://app.example/resources?page=2");
 
-async function requestWithSession(session: Session): Promise<Request> {
-  const cookies = sessionCookieStore(new Request("https://app.example/"));
-  await persistSession(cookies, session, SECRET);
-  // Strip attributes, keep name=value of each split cookie.
-  const cookie = cookies.headers
-    .getSetCookie()
-    .map((setCookie) => setCookie.split(";")[0])
-    .join("; ");
-  return new Request("https://app.example/", { headers: { Cookie: cookie } });
-}
-
-function sessionWith(accessToken: string): Session {
+function sessionExpiringIn(seconds: number): Session {
   return {
-    tokens: { accessToken },
-    user: { name: "Leo Losen", email: "leo@example.com" },
+    accessToken: "token",
+    accessTokenExpiresAt: new Date(Date.now() + seconds * 1000).toISOString(),
     scopes: ["openid"],
+    user: { name: "Leo Losen", email: "leo@example.com" },
   };
 }
 
+beforeEach(() => {
+  vi.mocked(readSession).mockReset();
+});
+
 describe("getSessionStateFromRequest", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
+  it("reports ANONYMOUS without a session", async () => {
+    vi.mocked(readSession).mockResolvedValue(null);
+
+    expect(await getSessionStateFromRequest(request)).toEqual({
+      status: SessionStatus.Anonymous,
+      session: null,
+    });
   });
 
-  it("reports ANONYMOUS when no session cookie is present", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = new Request("https://app.example/");
+  it("reports VALID while the access token is live", async () => {
+    const session = sessionExpiringIn(3600);
+    vi.mocked(readSession).mockResolvedValue(session);
 
-    const state = await getSessionStateFromRequest(request);
-
-    expect(state.status).toBe("ANONYMOUS");
-    expect(state.session).toBeNull();
+    expect(await getSessionStateFromRequest(request)).toEqual({ status: SessionStatus.Valid, session });
   });
 
-  it("reports VALID with the user while the access token is live", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = await requestWithSession(sessionWith(accessTokenExpiringIn(3600)));
+  it("reports VALID when the expiry is unknown", async () => {
+    vi.mocked(readSession).mockResolvedValue({
+      ...sessionExpiringIn(0),
+      accessTokenExpiresAt: null,
+    });
 
-    const state = await getSessionStateFromRequest(request);
-
-    expect(state.status).toBe(SessionStatus.Valid);
-    expect(state.session?.user?.email).toBe("leo@example.com");
-    expect(state.accessTokenExpiresIn ?? 0).toBeGreaterThan(0);
+    expect((await getSessionStateFromRequest(request)).status).toBe(SessionStatus.Valid);
   });
 
   it("reports EXPIRED but keeps the session once the access token has lapsed", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = await requestWithSession(sessionWith(accessTokenExpiringIn(-10)));
+    const session = sessionExpiringIn(-10);
+    vi.mocked(readSession).mockResolvedValue(session);
 
-    const state = await getSessionStateFromRequest(request);
-
-    expect(state.status).toBe("EXPIRED");
-    expect(state.session?.user?.name).toBe("Leo Losen");
-  });
-
-  it("reports EXPIRED from accessTokenExpiresAt when the access token is opaque (JWE)", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const session = sessionWith("opaque.jwe.access.token.value");
-    session.tokens = { ...session.tokens, accessTokenExpiresAt: new Date(Date.now() - 10_000).toISOString() };
-    const request = await requestWithSession(session);
-
-    const state = await getSessionStateFromRequest(request);
-
-    expect(state.status).toBe(SessionStatus.Expired);
-  });
-
-  it("treats a legacy single-cookie session as ANONYMOUS", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = new Request("https://app.example/", { headers: { Cookie: "ignis_session=legacy" } });
-
-    const state = await getSessionStateFromRequest(request);
-
-    expect(state.status).toBe(SessionStatus.Anonymous);
+    expect(await getSessionStateFromRequest(request)).toEqual({ status: SessionStatus.Expired, session });
   });
 });
 
 describe("getSessionFromRequest", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("returns the session only while the access token is valid", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = await requestWithSession(sessionWith(accessTokenExpiringIn(3600)));
+    const session = sessionExpiringIn(3600);
+    vi.mocked(readSession).mockResolvedValue(session);
 
-    expect(await getSessionFromRequest(request)).not.toBeNull();
+    expect(await getSessionFromRequest(request)).toEqual(session);
   });
 
   it("returns null once the access token has expired, gating privileged calls", async () => {
-    vi.stubEnv("IGNIS_WEB_SESSION_SECRET", SECRET);
-    const request = await requestWithSession(sessionWith(accessTokenExpiringIn(-10)));
+    vi.mocked(readSession).mockResolvedValue(sessionExpiringIn(-10));
 
     expect(await getSessionFromRequest(request)).toBeNull();
+  });
+});
+
+describe("requireSession", () => {
+  it("throws a redirect to login that returns to the requested page", async () => {
+    vi.mocked(readSession).mockResolvedValue(null);
+
+    const thrown: unknown = await requireSession(request).catch((error: unknown) => error);
+
+    expect(thrown).toBeInstanceOf(Response);
+    expect((thrown as Response).headers.get("Location")).toBe(
+      "/auth/login?returnTo=%2Fresources%3Fpage%3D2",
+    );
   });
 });
