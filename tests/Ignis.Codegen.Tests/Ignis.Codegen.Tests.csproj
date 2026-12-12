@@ -7,7 +7,7 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="xunit.v3" Version="4.0.1" />
+        <PackageReference Include="xunit.v3" Version="4.0.3" />
         <PackageReference Include="FluentAssertions" Version="8.11.0" />
     </ItemGroup>
     <ItemGroup>
@@ -17,6 +17,11 @@
         <ProjectReference Include="../../src/Ignis.Codegen/Ignis.Codegen.csproj" />
     </ItemGroup>
 
-    <!-- Stages hl7.fhir.r4.core into bin/fhir-packages, like the other test projects. -->
-    <Import Project="../../fhir-packages.targets" />
+    <!-- Only R4 core, downloaded when Ignis.Codegen builds. Packages directly in fhir-packages/ can redefine its extensions. -->
+    <Target Name="StageR4CorePackage" AfterTargets="Build">
+        <ItemGroup>
+            <_R4CorePackage Include="../../fhir-packages/r4/*.tgz" />
+        </ItemGroup>
+        <Copy SourceFiles="@(_R4CorePackage)" DestinationFolder="$(OutDir)fhir-packages/r4" SkipUnchangedFiles="true" />
+    </Target>
 </Project>

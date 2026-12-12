@@ -11,10 +11,10 @@ using Ignis.Codegen.TypeScript;
 
 namespace Ignis.Codegen.Tests;
 
-/// <summary>Generates from the R4 core package staged by <c>fhir-packages.targets</c>.</summary>
+/// <summary>Generates from the R4 core package staged at build.</summary>
 public sealed class TypeScriptEmitterTests
 {
-    private static readonly PackageFolder Folder = PackageFolder.Open(Path.Combine(AppContext.BaseDirectory, "fhir-packages"));
+    private static readonly PackageFolder Folder = PackageFolder.Open(Path.Combine(AppContext.BaseDirectory, "fhir-packages", "r4"));
 
     private static async Task<Dictionary<string, string>> GenerateFilesByNameAsync(params string[] typeNamesOrCanonicals)
     {

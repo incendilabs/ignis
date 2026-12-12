@@ -39,6 +39,7 @@ jobs:
       run: |
         dotnet test tests/Ignis.Terminology.Tests --no-build --configuration Release
         dotnet test tests/Ignis.Validation.Tests --no-build --configuration Release
+        dotnet test tests/Ignis.Codegen.Tests --no-build --configuration Release
         dotnet test tests/Ignis.Api.Tests --no-build --configuration Release
 
   docker:
