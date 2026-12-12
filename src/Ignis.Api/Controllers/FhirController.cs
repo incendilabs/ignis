@@ -10,9 +10,6 @@ using System.Net;
 using Hl7.Fhir.Model;
 using Hl7.Fhir.Rest;
 
-using Ignis.Api.Authorization;
-using Ignis.Validation;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
@@ -29,13 +26,11 @@ public class FhirController : ControllerBase
 {
     private readonly IFhirService _fhirService;
     private readonly SparkSettings _settings;
-    private readonly IProfileValidationService _profileValidation;
 
-    public FhirController(IFhirService fhirService, SparkSettings settings, IProfileValidationService profileValidation)
+    public FhirController(IFhirService fhirService, SparkSettings settings)
     {
         _fhirService = fhirService ?? throw new ArgumentNullException(nameof(fhirService));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        _profileValidation = profileValidation ?? throw new ArgumentNullException(nameof(profileValidation));
     }
 
     // ============= Instance Level Interactions
@@ -133,42 +128,6 @@ public class FhirController : ControllerBase
         var key = Key.Create(type, id);
         var parameters = new HistoryParameters(Request);
         return await _fhirService.HistoryAsync(key, parameters).ConfigureAwait(false);
-    }
-
-    // ============= Validate
-
-    // $validate only reads the posted body, never the store, so a deployment may open it to
-    // anonymous callers — FeatureManagement:AllowAnonymousValidation. Off by default.
-
-    /// <summary>
-    /// Validate a resource against a profile (<c>?profile=</c> canonical), its declared
-    /// <c>meta.profile</c>, or — by default — its base type.
-    /// </summary>
-    [HttpPost("{type}/{id}/$validate"), Tags("Validation")]
-    [Authorize(Policy = ValidationPolicies.Validate)]
-    public ActionResult<FhirResponse> Validate(string type, string id, Resource resource) => ValidateResource(type, resource);
-
-    /// <summary>Validate a resource against a profile, its <c>meta.profile</c>, or its base type.</summary>
-    [HttpPost("{type}/$validate"), Tags("Validation")]
-    [Authorize(Policy = ValidationPolicies.Validate)]
-    public ActionResult<FhirResponse> Validate(string type, Resource resource) => ValidateResource(type, resource);
-
-    private ActionResult<FhirResponse> ValidateResource(string type, Resource resource)
-    {
-        // A body that does not parse never reaches here: Spark's strict input formatter rejects it
-        // with a 400 and a located OperationOutcome (via ErrorHandler in Program.cs).
-        if (resource.TypeName != type)
-            return new ActionResult<FhirResponse>(
-                Respond.WithError(HttpStatusCode.BadRequest, "Resource type does not match endpoint."));
-
-        // $validate's 'profile' parameter is 0..1; reject repeats rather than join them into a bad canonical.
-        var profiles = Request.Query["profile"];
-        if (profiles.Count > 1)
-            return new ActionResult<FhirResponse>(
-                Respond.WithError(HttpStatusCode.BadRequest, "Only one 'profile' parameter is supported."));
-
-        var outcome = _profileValidation.Validate(resource, profiles.Count == 1 ? profiles[0] : null);
-        return new ActionResult<FhirResponse>(new FhirResponse(HttpStatusCode.OK, outcome));
     }
 
     // ============= Type Level Interactions
