@@ -99,6 +99,11 @@ updates:
       all:
         patterns:
           - "*"
+    # The .NET images must match the projects' TargetFramework, so move them together by hand
+    ignore:
+      - dependency-name: "dotnet/*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: helm
     directory: /infra/helm
