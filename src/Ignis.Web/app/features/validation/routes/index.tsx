@@ -39,7 +39,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Loaded once for the whole flow; step 2 filters them by the resource type
   // that step 1 turned out to hold.
   const [profiles, serverNotice] = await Promise.all([
-    fetchSupportedProfiles(request, session?.tokens?.accessToken),
+    fetchSupportedProfiles(request, session?.accessToken),
     fetchServerNotice(request),
   ]);
 
@@ -58,7 +58,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   return validateResource(
     request,
-    session?.tokens?.accessToken,
+    session?.accessToken,
     resourceText,
     typeof profile === "string" ? profile : null,
     {

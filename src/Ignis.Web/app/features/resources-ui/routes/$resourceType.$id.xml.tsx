@@ -28,7 +28,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const xml = await fetchResourceXml(
     request,
-    session.tokens?.accessToken,
+    session.accessToken,
     resourceType,
     id,
   );

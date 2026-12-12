@@ -35,7 +35,7 @@ import { scopes } from "../scopes";
 export async function loader({ request }: Route.LoaderArgs) {
   if (!isEnabled()) return redirect("/");
   const session = await requireSession(request);
-  const grantedScopes = session.scopes ?? [];
+  const grantedScopes = session.scopes;
   const isAuthorized = grantedScopes.includes(scopes.operationsRead);
 
   if (!isAuthorized) {
@@ -74,7 +74,7 @@ export async function action({ request }: Route.ActionArgs) {
   const blocked = requireScopedSession(session, operation.requiredScope);
   if (blocked) return blocked;
 
-  const accessToken = session?.tokens?.accessToken;
+  const accessToken = session?.accessToken;
   if (!accessToken) {
     return {
       ok: false,

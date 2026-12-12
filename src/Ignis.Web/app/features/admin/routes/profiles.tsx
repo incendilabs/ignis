@@ -30,7 +30,7 @@ import {
 export async function loader({ request }: Route.LoaderArgs) {
   if (!isEnabled()) return redirect("/");
   const session = await requireSession(request);
-  const accessToken = session.tokens?.accessToken;
+  const accessToken = session.accessToken;
   const [profiles, packages] = await Promise.all([
     fetchSupportedProfiles(request, accessToken),
     fetchPackages(request, accessToken),

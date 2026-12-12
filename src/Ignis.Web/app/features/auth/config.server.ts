@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-import type { OAuthConfig } from "@eventuras/fides-auth/oauth";
-
 import { env, envBool } from "#app/env.server";
 import { scopes as adminScopes } from "#app/features/admin/scopes";
 
@@ -20,7 +18,7 @@ export function appUrl(): string {
   return parseAppUrl(env("IGNIS_WEB_APP_URL", { default: "http://localhost:5202" })).origin;
 }
 
-export function oauth(): OAuthConfig {
+export function oauth() {
   const scopes = [
     "openid",
     "profile",
@@ -34,7 +32,7 @@ export function oauth(): OAuthConfig {
     issuer: env("IGNIS_AUTH_ISSUER"),
     clientId: env("IGNIS_WEB_CLIENT_ID"),
     clientSecret: env("IGNIS_WEB_CLIENT_SECRET"),
-    redirect_uri: `${appUrl()}/auth/callback`,
+    redirectUri: `${appUrl()}/auth/callback`,
     scope: scopes.join(" "),
     usePar: true,
   };

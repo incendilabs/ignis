@@ -43,7 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const session = await getSessionFromRequest(request);
     if (session !== null) {
       resourceTypes =
-        (await fetchResourceTypes(request, session.tokens?.accessToken)) ?? [];
+        (await fetchResourceTypes(request, session.accessToken)) ?? [];
     }
   }
 

@@ -27,6 +27,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     .filter((canonical) => canonical !== "")
     .slice(0, MAX_CANONICALS);
 
-  const expansions = await expandValueSets(request, session.tokens?.accessToken, canonicals);
+  const expansions = await expandValueSets(request, session.accessToken, canonicals);
   return { expansions };
 }

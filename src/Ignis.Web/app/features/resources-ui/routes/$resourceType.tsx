@@ -34,7 +34,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     return redirect("/resources");
   }
 
-  const accessToken = session.tokens?.accessToken;
+  const accessToken = session.accessToken;
   const [count, resources] = await Promise.all([
     fetchResourceCount(request, accessToken, resourceType),
     fetchResourceList(request, accessToken, resourceType),
