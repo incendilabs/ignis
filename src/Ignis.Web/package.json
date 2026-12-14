@@ -28,7 +28,7 @@
     "@react-router/node": "8.5.3",
     "compression": "^1.8.2",
     "express": "^5.3.0",
-    "isbot": "^5.2.4",
+    "isbot": "^5.2.5",
     "morgan": "^1.12.1",
     "react": "^19.3.1",
     "react-aria-components": "^1.21.0",
