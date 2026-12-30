@@ -60,7 +60,7 @@ function loadMountedPages(): Promise<LoadedCollection | null> {
   if (dir === null) return Promise.resolve(null);
 
   const now = Date.now();
-  if (mounted !== null && mounted.dir === dir && now < mounted.expiresAt) return mounted.value;
+  if (mounted?.dir === dir && now < mounted.expiresAt) return mounted.value;
 
   const value = scanDirectory(dir);
   mounted = { dir, expiresAt: now + MOUNTED_TTL_MS, value };
