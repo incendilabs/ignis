@@ -70,6 +70,23 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+    # These follow the .NET major version, so move them together with TargetFramework by hand
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Microsoft.Bcl.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "System.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Serilog.AspNetCore"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "Serilog.Settings.Configuration"
+        update-types:
+          - version-update:semver-major
 
   # CI + infra: batch everything into a single PR per ecosystem.
   - package-ecosystem: github-actions
