@@ -11,6 +11,8 @@
     <ItemGroup>
         <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
         <PackageReference Include="Aspire.Hosting.MongoDB" Version="13.6.5" />
+        <!-- Aspire.Hosting pulls in 18.1.0 (GHSA-r5w3-c3gf-w53h); remove once Aspire requires 18.1.2+. -->
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../../src/Ignis.Api/Ignis.Api.csproj" />
