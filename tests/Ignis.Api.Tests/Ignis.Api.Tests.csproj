@@ -11,7 +11,7 @@
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
         <PackageReference Include="xunit.v3" Version="4.0.4" />
         <PackageReference Include="Testcontainers.MongoDb" Version="4.17.0" />
-        <PackageReference Include="FluentAssertions" Version="8.11.0" />
+        <PackageReference Include="FluentAssertions" Version="8.12.0" />
     </ItemGroup>
     <ItemGroup>
         <Using Include="Xunit" />

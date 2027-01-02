@@ -19,7 +19,7 @@
     Updating MongoDB.Driver to 3.9.0 resolves the vulnerable transitive dependencies SharpCompress and Snappier.
     When OpenIddict.MongoDb resolves this upstream we can remove this package again.
      -->
-    <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageReference Include="MongoDB.Driver" Version="3.14.2" />
     <!--
     Transitive dependency System.Security.Cryptography.Xml has vulnerabilties, reference it directly until this is
     resolved in OpenIddict packages.
