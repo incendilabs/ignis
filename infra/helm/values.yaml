@@ -46,7 +46,7 @@ db:
   enabled: true
   image:
     repository: mongo
-    tag: "8"
+    tag: "9"
     pullPolicy: IfNotPresent
   auth:
     username: ignis
